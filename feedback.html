@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback &mdash; The Fearless Turtle</title>
+  <meta name="description" content="Leave a note for Nathaniel Greyback.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title"><a href="index.html">The Fearless Turtle</a></p>
+      <nav class="site-nav">
+        <a href="index.html">Home</a>
+        <a href="essays/index.html">Essays</a>
+        <a href="about.html">About</a>
+        <a href="feedback.html">Feedback</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Leave a note.</h1>
+      <p>
+        If something here stayed with you, or struck you as wrong, say so.
+        Take your time with it. Every note is read.
+      </p>
+
+      <!-- FormSubmit emails each note to the address at the end of the action
+           URL. After activation, swap the address for FormSubmit's alias. -->
+      <form class="feedback-form" id="feedback-form" action="https://formsubmit.co/Nathaniel.Greyback@fearlessturtle.com" method="POST">
+        <input type="hidden" name="_subject" value="Feedback from The Fearless Turtle">
+        <!-- Spam trap: hidden from people, filled in by bots -->
+        <input type="text" name="_honey" style="display: none;" tabindex="-1" autocomplete="off">
+
+        <label for="fb-name">Name <span class="optional">(optional)</span></label>
+        <input type="text" id="fb-name" name="name" maxlength="100" autocomplete="name">
+
+        <label for="fb-email">Email <span class="optional">(optional, if you would like a reply)</span></label>
+        <input type="email" id="fb-email" name="email" maxlength="200" autocomplete="email">
+
+        <label for="fb-message">Your note</label>
+        <textarea id="fb-message" name="message" rows="8" maxlength="5000" required></textarea>
+
+        <button type="submit">Send</button>
+      </form>
+      <p class="form-status" id="form-status" role="status" tabindex="-1"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; 2026 Mark Goldberg. Built by hand.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var form = document.getElementById('feedback-form');
+      var status = document.getElementById('form-status');
+      var button = form.querySelector('button');
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var data = new FormData(form);
+        if (!data.get('name').trim()) data.delete('name');
+        if (!data.get('email').trim()) data.delete('email');
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        status.textContent = '';
+        try {
+          var response = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: data
+          });
+          var result = await response.json();
+          if (!response.ok || String(result.success) !== 'true') throw new Error(result.message);
+          form.hidden = true;
+          status.textContent = 'Your note is on its way. Thank you for taking the time.';
+          status.focus();
+        } catch (error) {
+          status.textContent = 'Your note did not go through. It is still here; please try again in a little while.';
+          button.disabled = false;
+          button.textContent = 'Send';
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>
