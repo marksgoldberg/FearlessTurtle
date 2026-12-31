@@ -29,25 +29,12 @@
         Take your time with it. Every note is read.
       </p>
 
-      <!-- FormSubmit emails each note to the address at the end of the action
-           URL. After activation, swap the address for FormSubmit's alias. -->
-      <form class="feedback-form" id="feedback-form" action="https://formsubmit.co/Nathaniel.Greyback@fearlessturtle.com" method="POST">
-        <input type="hidden" name="_subject" value="Feedback from The Fearless Turtle">
-        <!-- Spam trap: hidden from people, filled in by bots -->
-        <input type="text" name="_honey" style="display: none;" tabindex="-1" autocomplete="off">
+      <p><a class="note-button" href="mailto:Nathaniel.Greyback@fearlessturtle.com?subject=A%20note%20for%20Nathaniel">Write to Nathaniel</a></p>
 
-        <label for="fb-name">Name <span class="optional">(optional)</span></label>
-        <input type="text" id="fb-name" name="name" maxlength="100" autocomplete="name">
-
-        <label for="fb-email">Email <span class="optional">(optional, if you would like a reply)</span></label>
-        <input type="email" id="fb-email" name="email" maxlength="200" autocomplete="email">
-
-        <label for="fb-message">Your note</label>
-        <textarea id="fb-message" name="message" rows="8" maxlength="5000" required></textarea>
-
-        <button type="submit">Send</button>
-      </form>
-      <p class="form-status" id="form-status" role="status" tabindex="-1"></p>
+      <p class="note-address">
+        This opens your own email. If nothing opens, write to
+        <a href="mailto:Nathaniel.Greyback@fearlessturtle.com?subject=A%20note%20for%20Nathaniel">Nathaniel.Greyback@fearlessturtle.com</a>.
+      </p>
     </section>
   </main>
 
@@ -56,40 +43,6 @@
       <p>&copy; 2026 Mark Goldberg. Built by hand.</p>
     </div>
   </footer>
-
-  <script>
-    (function () {
-      var form = document.getElementById('feedback-form');
-      var status = document.getElementById('form-status');
-      var button = form.querySelector('button');
-
-      form.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        var data = new FormData(form);
-        if (!data.get('name').trim()) data.delete('name');
-        if (!data.get('email').trim()) data.delete('email');
-        button.disabled = true;
-        button.textContent = 'Sending…';
-        status.textContent = '';
-        try {
-          var response = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
-            method: 'POST',
-            headers: { Accept: 'application/json' },
-            body: data
-          });
-          var result = await response.json();
-          if (!response.ok || String(result.success) !== 'true') throw new Error(result.message);
-          form.hidden = true;
-          status.textContent = 'Your note is on its way. Thank you for taking the time.';
-          status.focus();
-        } catch (error) {
-          status.textContent = 'Your note did not go through. It is still here; please try again in a little while.';
-          button.disabled = false;
-          button.textContent = 'Send';
-        }
-      });
-    })();
-  </script>
 
 </body>
 </html>
